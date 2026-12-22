@@ -244,7 +244,6 @@ pre {
 
 .glyph { color: var(--green); }
 
-#cascade-face,
 #editor-face,
 .face-toggle {
   margin-top: 0.75rem;
@@ -451,23 +450,6 @@ button:disabled { border-color: var(--edge); color: var(--muted); cursor: defaul
   white-space: pre-wrap;
 }
 
-#cascade {
-  display: block;
-  width: 100%;
-  max-width: 640px;
-  /* An explicit ratio, NOT `height: auto`.
-     `Cascade.resize()` writes canvas.width/height from getBoundingClientRect(),
-     and `height: auto` derives the rendered height from those same attributes —
-     so the ResizeObserver fed its own output back in and the box crept from
-     16:9 to a 1:1 square, thinning the wall over a taller area. web-ui avoids
-     this by giving the canvas a definite height inside a sized flex parent;
-     this page has no such parent, so the ratio is stated here instead. */
-  aspect-ratio: 16 / 9;
-  margin-top: 1.5rem;
-  background: #000;
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-}
 
 /* ---- the Operator panel ---- */
 
@@ -637,12 +619,6 @@ footer { border-top: 1px solid var(--edge); margin-top: 4rem; padding-top: 0.5re
   .prose,
   .band,
   .tabs { max-width: var(--page); }
-  /* The canvas fills its column now that the column is wide. The cap existed
-     to stop a 640-wide drawing being stretched across a whole screen; inside
-     a bounded band it only left dead space to the right of the wall.
-     `aspect-ratio` above is what holds the ResizeObserver loop shut, and it
-     is untouched. */
-  #cascade { max-width: none; }
   .examples {
     grid-template-columns: 1fr 1fr;
     gap: 1.75rem;
@@ -707,74 +683,12 @@ footer { position: relative; z-index: 1; }
 
 .masthead { text-align: center; }
 
-/* The console. Opaque on purpose: the wall behind the page is atmosphere,
-   and a wall showing through the box you are trying to type code into is
-   not. --console is its own token rather than --page because this box is
-   not the reading column and should not inherit its measure argument. */
-:root { --console: 110rem; }
-
-.console {
-  max-width: var(--console);
-  margin: 0 auto;
-  padding: 1.35rem 1.5rem 1.75rem;
-  background: var(--panel);
-  border: 1px solid var(--dim);
-  border-radius: 5px;
-  box-shadow: 0 0 34px rgba(0, 0, 0, 0.85), 0 0 18px rgba(0, 255, 65, 0.10);
-}
-
-/* `label` already carries this; the output window is a canvas, which cannot
-   be labelled by one. */
-.field-label {
-  display: block;
-  margin: 0 0 0.42rem;
-  color: var(--muted);
-  font: 11px/1.2 var(--mono);
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-}
-
 .boot-note {
   max-width: 46rem;
   margin: 0.75rem auto 1.5rem;
   color: var(--muted);
   font-size: 0.85rem;
   text-align: center;
-}
-
-/* The output window. Its face toggle doubles as the window's title bar —
-   one element rather than a bar plus a button inside it. */
-.cascade-pane {
-  /* Capped against the viewport, not the console. The console runs nearly
-     the full width now, and a 16:9 canvas that wide is taller than the
-     screen -- a reader would land on a title and an empty box, and have to
-     scroll past a window with nothing in it yet to reach the field they
-     came to type in. Bounding the WIDTH keeps the ratio intact, which is
-     what stops cascade.js's ResizeObserver feeding its own output back in
-     (see #cascade below). 76vh of width is 43vh of height. */
-  max-width: min(100%, 76vh);
-  margin: 0 auto 0.4rem;
-  background: #02050a;
-  border: 1px solid var(--edge);
-  border-radius: 3px;
-  overflow: hidden;
-}
-#cascade-face {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 0.5rem 0.7rem;
-  border: 0;
-  border-bottom: 1px solid var(--edge);
-  border-radius: 0;
-  background: #060b10;
-  text-align: right;
-}
-#cascade-face:hover { background: #0a1410; }
-#cascade {
-  width: 100%;
-  max-width: none;
-  margin: 0;
 }
 
 /* ---- the Examples panel ---- */
@@ -817,4 +731,180 @@ footer { position: relative; z-index: 1; }
 /* One column on a phone, whatever the auto-fill would have allowed. */
 @media (max-width: 30rem) {
   .exgrid { grid-template-columns: 1fr; }
+}
+
+
+/* ---------------------------------------------------------------------- */
+/* The Construct: one screen.                                               */
+/*                                                                          */
+/* Phase 1 of docs/superpowers/specs/2026-12-22-playground-ide-design.md.   */
+/* The work (ask, edit, input, run) is one column; what the run produced —  */
+/* the cascade to watch and the console to read — is the other, and it is   */
+/* the larger one. On a wide screen that column is sticky, so it stays in   */
+/* view however far the work column scrolls: a reader pressing Run is never */
+/* two screens away from what it did, which was the old layout's defect.    */
+
+:root {
+  --construct: 110rem;
+  /* The screen's height. Bounded at both ends and NEVER derived from the
+     canvas's width: Cascade.resize() writes the canvas's own size from its
+     bounding box, so any height that followed the canvas would feed its
+     output back in. The old layout held that loop shut with aspect-ratio
+     and paid for it with a window capped at 43vh. A definite height on the
+     parent, with the canvas absolutely filling it, shuts the loop without
+     the cap — the same arrangement web-ui/ uses. */
+  --stage: clamp(18rem, calc(100vh - 19rem), 46rem);
+  --r-pane: 10px;
+  --inset: 4px;
+  --r-inner: 6px;  /* --r-pane minus --inset: nested corners stay concentric */
+  --lift: 0 0 0 1px rgba(120, 160, 140, 0.12), 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 40px -12px rgba(0, 0, 0, 0.85);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.construct {
+  display: grid;
+  gap: 1rem;
+  max-width: var(--construct);
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "side" "work";
+}
+
+/* Opaque on purpose: the wall behind the page is atmosphere, and a wall
+   showing through the box you are trying to type code into is not. */
+.work,
+.screen,
+.transcript {
+  min-width: 0;
+  background: var(--panel);
+  border-radius: var(--r-pane);
+  box-shadow: var(--lift);
+}
+.work { grid-area: work; padding: 0.25rem 1.25rem 1.5rem; }
+.work > label:first-child { margin-top: 1.1rem; }
+.side { grid-area: side; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+
+.screen, .transcript { display: flex; flex-direction: column; overflow: hidden; }
+
+.pane-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 var(--inset) 0 0.9rem;
+  border-bottom: 1px solid var(--edge);
+}
+.pane-title {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font: 11px/1.2 var(--mono);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.pane-bar button {
+  min-height: 36px;
+  margin: 0;
+  padding: 0 0.8rem;
+  border-radius: var(--r-inner);
+  font-size: 12px;
+  transition-property: transform, background-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease);
+}
+.pane-bar button:active { transform: scale(0.96); }
+#theater[aria-pressed="true"] { background: #0a1a0f; color: var(--head); }
+
+.stage {
+  position: relative;
+  height: var(--stage);
+  margin: var(--inset);
+  border-radius: var(--r-inner);
+  overflow: hidden;
+  background: #000;
+}
+#cascade {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* A vignette and faint scanlines, quiet enough that the glyphs stay the
+   brightest thing in the panel. Decoration, so it never takes a click. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 3px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* The console. Latin, always: it is the place a result is read. */
+#output-status {
+  color: var(--muted);
+  font: 11px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  padding-right: 0.6rem;
+}
+.transcript-body {
+  min-height: 5.5rem;
+  max-height: 13rem;
+  overflow: auto;
+  padding: 0.7rem 0.9rem 0.85rem;
+}
+#output {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--green);
+  font: 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#output:empty::before { content: "What the program prints appears here, in Latin."; color: var(--muted); }
+#output-error {
+  margin: 0.35rem 0 0;
+  color: #ff6b5e;
+  font: 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+}
+.transcript-body:has(#output-error:not([hidden])) #output:empty::before { content: none; }
+
+/* Code reads as the characters the lexer sees: no `<=` drawn as one glyph. */
+#editor, #program-input, #python-source, #output, #output-error { font-variant-ligatures: none; }
+
+@container style(--layout: desktop) {
+  /* The output column takes the larger share: 3 to the work's 2. */
+  .construct {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas: "work side";
+    align-items: start;
+  }
+  .side { position: sticky; top: 1rem; }
+
+  /* Expand: the screen takes the full width and the work drops beneath. */
+  .construct[data-theater] {
+    --stage: clamp(22rem, calc(100vh - 16rem), 60rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "side" "work";
+  }
+  .construct[data-theater] .side { position: static; }
+}
+
+/* Narrow: no Expand — the screen is already the full width. */
+@container style(--layout: mobile) {
+  .construct { --stage: clamp(15rem, 44vh, 24rem); }
+  #theater { display: none; }
+  .pane-bar button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pane-bar button { transition-duration: 0ms; }
 }

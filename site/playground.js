@@ -169,6 +169,7 @@ function runProgram() {
   // design, and re-clearing would restart the animation on every answer.
   cascade.clear();
   el("miss").hidden = true;
+  clearConsole();
   answers = [];
   drawnCount = 0;
   rounds = 0;
@@ -199,12 +200,15 @@ function runRound() {
       cascade.add(face === "glyph" ? event.source : event.latin, "source");
     } else if (event.kind === "output") {
       cascade.add(face === "glyph" ? event.glyphs : event.text, "output");
+      printLine(event.text);
     } else if (event.kind === "error") {
       // Diagnostics are never transliterated — an error is the moment a
       // reader's fluency has failed, and glyphs are the worst possible
-      // response to that.
-      el("miss").textContent = event.message;
-      el("miss").hidden = false;
+      // response to that. A run's error belongs to the run, so it goes in
+      // the console under what the run printed; #miss keeps the messages
+      // that are not about a run (Scribe, Python, Operator, boot, the cap).
+      el("output-error").textContent = event.message;
+      el("output-error").hidden = false;
     }
   }
 
@@ -212,6 +216,7 @@ function runRound() {
   // A needs_input marker is not something to draw, so it is excluded from the
   // count -- the next round re-sends the events before it and stops there.
   drawnCount = wants ? events.length - 1 : events.length;
+  showStatus(events, wants);
 
   if (!wants) {
     hideAnswerRow();
@@ -225,6 +230,34 @@ function runRound() {
     return;
   }
   showAnswerRow(lastOutput(events));
+}
+
+// The console: the run's output as Latin text, readable where the cascade
+// is only watchable. It is written to with textContent alone — never HTML —
+// because what a program prints is the reader's own text.
+function clearConsole() {
+  el("output").textContent = "";
+  el("output-error").textContent = "";
+  el("output-error").hidden = true;
+  el("output-status").textContent = "running";
+}
+
+function printLine(text) {
+  const output = el("output");
+  output.textContent = output.textContent ? `${output.textContent}\n${text}` : text;
+}
+
+/** One summary per round, counted from the whole event list: a round
+    repeats every earlier event, so the list is always the full run. */
+function showStatus(events, wants) {
+  if (wants) {
+    el("output-status").textContent = "waiting for input";
+    return;
+  }
+  const lines = events.filter((e) => e.kind === "output").length;
+  const failed = events.some((e) => e.kind === "error");
+  const printed = lines === 0 ? "printed nothing" : `${lines} ${lines === 1 ? "line" : "lines"}`;
+  el("output-status").textContent = `${failed ? "stopped" : "done"} · ${printed}`;
 }
 
 /** The program's own most recent output, which is the question it asked. */
