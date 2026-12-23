@@ -1,7 +1,8 @@
-"""The 56-slot glyph table — D-03's fixed bijective mapping.
+"""The 62-slot glyph table — D-03's fixed bijective mapping.
 
 Pure data; imports nothing. Keys are the ASCII slot spellings from the
-language spec §3.1; values are single half-width katakana (U+FF66–FF9D),
+language spec §3.1; values are single half-width katakana (U+FF66–FF9D) -- or, for the six
+bitwise operators only, one of those plus a voiced mark --
 which render in any terminal with zero font work. The set is swappable:
 if a real film-glyph font ever exists, only this table changes (§6.2).
 
@@ -73,6 +74,20 @@ GLYPHS: dict[str, str] = {
     # "reads as punctuation rather than a word" -- which is what a decimal
     # point is.
     ".": "ｰ",
+    # Bitwise operators -- the vocabulary closed at 56 single glyphs, so
+    # these six are the only two-character glyphs: a related glyph plus a
+    # voiced mark. ﾞ and ﾟ (U+FF9E, U+FF9F) are outside BLOCK_START..
+    # BLOCK_END and outside translit's identifier pool, so a pair can never
+    # be confused with a glyph followed by something else. `mask` and
+    # `merge` voice `splice` and `fork`, their logical cousins; `flip`
+    # (xor, a kind of or) takes fork's other mark; `invert` voices
+    # `unplug`; the shifts voice `<` and `>`.
+    "mask": "ﾁﾞ",
+    "merge": "ﾂﾞ",
+    "flip": "ﾂﾟ",
+    "invert": "ｳﾞ",
+    "uplink": "ｻﾞ",
+    "downlink": "ｿﾞ",
     # operators
     "+": "ﾀ",
     "-": "ﾋ",
@@ -121,3 +136,8 @@ REVERSE: dict[str, str] = {glyph: slot for slot, glyph in GLYPHS.items()}
 # The block the language's glyphs are drawn from.
 BLOCK_START = 0xFF66
 BLOCK_END = 0xFF9D
+
+# The two marks a voiced glyph may end in (U+FF9E, U+FF9F). Neither is in
+# the block above or in translit's identifier pool, so a base glyph
+# followed by one can only ever be a voiced glyph.
+VOICED_MARKS = frozenset("\uff9e\uff9f")

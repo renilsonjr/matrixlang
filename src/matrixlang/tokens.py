@@ -39,6 +39,12 @@ class TokenType(Enum):
     CLEAVE = auto()
     WAKE = auto()
     GLITCH = auto()
+    MASK = auto()
+    MERGE = auto()
+    FLIP = auto()
+    INVERT = auto()
+    UPLINK = auto()
+    DOWNLINK = auto()
 
     # Operators
     PLUS = auto()
@@ -95,6 +101,12 @@ KEYWORDS: dict[str, TokenType] = {
     "cleave": TokenType.CLEAVE,
     "wake": TokenType.WAKE,
     "glitch": TokenType.GLITCH,
+    "mask": TokenType.MASK,
+    "merge": TokenType.MERGE,
+    "flip": TokenType.FLIP,
+    "invert": TokenType.INVERT,
+    "uplink": TokenType.UPLINK,
+    "downlink": TokenType.DOWNLINK,
 }
 
 

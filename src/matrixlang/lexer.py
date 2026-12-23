@@ -176,6 +176,16 @@ def lex(source: str) -> list[Token]:
             tokens.append(Token(token_type, lexeme, line, start_column, value))
             continue
 
+        # A voiced glyph (the bitwise operators) is a base glyph plus a
+        # mark, so it is tried before the base glyph alone -- otherwise
+        # `mask`'s glyph would lex as `splice` and a stray mark.
+        voiced = source[index : index + 2]
+        if len(voiced) == 2 and voiced in _GLYPH_TOKENS:
+            tokens.append(Token(_GLYPH_TOKENS[voiced], voiced, line, column))
+            index += 2
+            column += 2
+            continue
+
         if char in _GLYPH_TOKENS:
             token_type = _GLYPH_TOKENS[char]
             value = None

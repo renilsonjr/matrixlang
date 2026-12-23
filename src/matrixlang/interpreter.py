@@ -79,11 +79,29 @@ DEFAULT_MAX_STEPS = 200_000
 _EQUALITY_OPS = (TokenType.EQ, TokenType.NEQ)
 _ORDERING_OPS = (TokenType.LT, TokenType.GT, TokenType.LTE, TokenType.GTE)
 _LOGICAL_OPS = (TokenType.SPLICE, TokenType.FORK)
+# EXACT's Emax is 999999, so a result needs at most ~10**1_000_000:
+# log2(10) * 1_000_000 bits. `uplink` refuses to build anything wider.
+_MAX_SHIFT_BITS = 3_321_929
+_BITWISE_OPS = (
+    TokenType.MASK,
+    TokenType.MERGE,
+    TokenType.FLIP,
+    TokenType.UPLINK,
+    TokenType.DOWNLINK,
+)
 
 # The operator's own word, for its diagnostic. Not render._OPS: importing
 # render into the interpreter would put a presentation module underneath
 # execution, which tests/test_architecture.py forbids.
-_OP_WORDS = {TokenType.SPLICE: "splice", TokenType.FORK: "fork"}
+_OP_WORDS = {
+    TokenType.SPLICE: "splice",
+    TokenType.FORK: "fork",
+    TokenType.MASK: "mask",
+    TokenType.MERGE: "merge",
+    TokenType.FLIP: "flip",
+    TokenType.UPLINK: "uplink",
+    TokenType.DOWNLINK: "downlink",
+}
 
 
 def _display_key(key: object) -> str:
@@ -535,6 +553,11 @@ class Interpreter:
                 # a reader, and the translator maps Python's `.strip()`
                 # onto it, so it has to agree with `.strip()` on U+00A0.
                 return operand.strip()
+            if expr.op is TokenType.INVERT:
+                whole = self._require_int(
+                    operand, expr.operand, "operand of 'invert'"
+                )
+                return Decimal(~whole)
             if expr.op is TokenType.DECODE:
                 if not is_str(operand):
                     raise RuntimeErrorML(
@@ -990,6 +1013,8 @@ class Interpreter:
                     node.column,
                 )
             return left.split(right)
+        if node.op in _BITWISE_OPS:
+            return self._bitwise(node, left, right)
         if node.op is TokenType.PLUS and is_str(left) and is_str(right):
             return left + right
         if node.op is TokenType.PLUS and is_str(left) != is_str(right):
@@ -1149,6 +1174,57 @@ class Interpreter:
                     node.column,
                 ) from None
         raise AssertionError(f"unhandled binary operator: {node.op.name}")
+
+    def _bitwise(self, node: Binary, left: object, right: object) -> Decimal:
+        # Every number is a Decimal, and Decimal has no bitwise operators,
+        # so the work happens on exact Python ints. int() of a whole
+        # Decimal is exact at any size; Decimal() of an int is exact too.
+        a = self._require_int(left, node.left, "left operand")
+        b = self._require_int(right, node.right, "right operand")
+        if node.op is TokenType.MASK:
+            return Decimal(a & b)
+        if node.op is TokenType.MERGE:
+            return Decimal(a | b)
+        if node.op is TokenType.FLIP:
+            return Decimal(a ^ b)
+        if b < 0:
+            raise RuntimeErrorML(
+                f"'{_OP_WORDS[node.op]}' cannot use a negative shift count",
+                node.right.line,
+                node.right.column,
+            )
+        if node.op is TokenType.UPLINK:
+            # Checked BEFORE shifting: `1 uplink 1000000000000` would
+            # otherwise try to build a terabyte-sized int. The bound is
+            # the one + - * already live under -- EXACT's largest
+            # exponent, about a million decimal digits.
+            if a and a.bit_length() + b > _MAX_SHIFT_BITS:
+                raise RuntimeErrorML(
+                    "arithmetic result is too large to represent",
+                    node.line,
+                    node.column,
+                )
+            return Decimal(a << b)
+        if node.op is TokenType.DOWNLINK:
+            # Any count is safe here: Python floors `a >> b` to 0 or -1
+            # once b passes a's width, without building anything.
+            return Decimal(a >> b)
+        raise AssertionError(f"unhandled bitwise operator: {node.op.name}")
+
+    def _require_int(self, value: object, node: Expr, role: str) -> int:
+        """The operand as a Python int, or the language's error.
+
+        A whole Decimal (`3`, `3.0`) qualifies; `3.5` and every non-number
+        do not. Booleans are refused by is_number before this matters.
+        """
+        if not is_whole(value):
+            shown = to_display(value) if is_number(value) else type_name(value)
+            raise RuntimeErrorML(
+                f"{role} must be an integer, got {shown}",
+                node.line,
+                node.column,
+            )
+        return int(value)
 
     def _require_number(self, value: object, node: Expr, role: str) -> None:
         if not is_number(value):

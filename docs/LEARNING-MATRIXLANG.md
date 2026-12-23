@@ -3,7 +3,7 @@
 Everything the language can do, in the order that makes it easiest to pick
 up. You do not need to have read anything else in this repository.
 
-MatrixLang has twenty-four keywords, five types, and two ways of writing
+MatrixLang has thirty keywords, five types, and two ways of writing
 every program: **ASCII**, which you type, and **glyphs**, which you
 read. They are the same program — the toolchain converts between them
 without loss.
@@ -22,7 +22,7 @@ trace "wake up, Neo"
 
 `trace` prints. That is the only way a program produces output; there is
 no `print` and no `return` to a console. Reading input has its own two
-keywords — see §19.
+keywords — see §20.
 
 Save it as `hello.rain` and run it:
 
@@ -35,7 +35,7 @@ wake up, Neo
 ```
 
 `--no-window` prints to the terminal. Without it, a window opens and the
-program falls through it as glyphs — see §14.
+program falls through it as glyphs — see §15.
 
 ---
 
@@ -960,7 +960,7 @@ trace a / b
 `//` is the one Python operator this document's title claims and cannot
 deliver. Python's `//` floors (`-7 // 2` is `-4`); MatrixLang has no
 floor operator to translate it to, and the glyph table that would carry
-one is full — 56 slots used, 0 free (§13) — so there is no slot left to
+one is full — 56 single-character slots used, 0 free (§14) — so there is no slot left to
 buy. This is not a translation gap the way truthiness (below) is; it is
 permanent, the same way `class` and `lambda` are permanent, and the
 refusal says so:
@@ -1354,7 +1354,31 @@ missing, which is exactly what happened here.
 
 ---
 
-## 11. Scope, and agents that remember
+## 11. Bitwise operators — `mask`, `merge`, `flip`, `invert`, `uplink`, `downlink`
+
+Bitwise operators work on integers and manipulate their individual bits:
+
+```
+trace 6 mask 3       # 2   (&)
+trace 6 merge 3      # 7   (|)
+trace 6 flip 3       # 5   (^)
+trace invert 5       # -6  (~)
+trace 3 uplink 2     # 12  (<<)
+trace 13 downlink 2  # 3   (>>)
+```
+
+`uplink` shifts left and `downlink` shifts right. A shift count cannot be
+negative. These operators have the conventional precedence order: merge,
+flip, mask, shifts, arithmetic; `invert` is a unary operator.
+
+In the glyph face each one is a related glyph with a voiced mark:
+`mask` is `ﾁﾞ` (from `splice`), `merge` is `ﾂﾞ` and `flip` is `ﾂﾟ`
+(from `fork`), `invert` is `ｳﾞ` (from `unplug`), and `uplink` and
+`downlink` are `ｻﾞ` and `ｿﾞ` (from `<` and `>`).
+
+---
+
+## 12. Scope, and agents that remember
 
 A name declared inside an agent is local to it:
 
@@ -1424,7 +1448,7 @@ trace inc             # <agent inc>
 
 ---
 
-## 12. Comments
+## 13. Comments
 
 ```
 # this is a comment
@@ -1436,7 +1460,7 @@ and back and your comments are still there, in place.
 
 ---
 
-## 13. The two faces
+## 14. The two faces
 
 Every program can be written and read two ways. This:
 
@@ -1473,10 +1497,12 @@ different alphabets, so nothing is ambiguous.
 
 ### The table
 
-Twenty-four keywords, twelve operators (`%` among them), parentheses, a
+Thirty keywords, twelve operators (`%` among them), parentheses, a
 comma, two brackets, a pair of braces, a colon, a decimal point, ten
-digits, and the comment marker — 56 slots in all. The table is full:
-0 slots free, and every one of those 56 is spoken for.
+digits, and the comment marker — 62 slots in all. The first 56 fill the
+half-width block, one character each. The six bitwise keywords are the
+only two-character glyphs: a related glyph followed by a voiced mark
+(`ﾞ` or `ﾟ`), which appears nowhere else in either face.
 
 | | | | | | | |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1487,6 +1513,7 @@ digits, and the comment marker — 56 slots in all. The table is full:
 | `splice` `ﾁ` | `fork` `ﾂ` | `unplug` `ｳ` | `jackin` `ｲ` | `decode` `ｺ` | `encode` `ﾏ` | `oracle` `ｵ` |
 | `keymaker` `ﾔ` | `{` `ﾐ` | `}` `ﾑ` | `:` `ﾓ` | `fold` `ﾊ` | `trim` `ﾘ` | `cleave` `ﾛ` |
 | `wake` `ﾉ` | `glitch` `ﾕ` | `.` `ｰ` | `%` `ﾝ` | | | |
+| `mask` `ﾁﾞ` | `merge` `ﾂﾞ` | `flip` `ﾂﾟ` | `invert` `ｳﾞ` | `uplink` `ｻﾞ` | `downlink` `ｿﾞ` | |
 
 | `0` `ｦ` | `1` `ｧ` | `2` `ｨ` | `3` `ｩ` | `4` `ｪ` | `5` `ｫ` | `6` `ｬ` | `7` `ｭ` | `8` `ｮ` | `9` `ｯ` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1500,7 +1527,7 @@ is what makes the glyph face usable rather than decorative.
 
 ---
 
-## 14. Watching a program run
+## 15. Watching a program run
 
 ```bash
 .venv/bin/matrixlang run program.rain
@@ -1525,7 +1552,7 @@ Three things worth knowing:
 
 ---
 
-## 15. When something goes wrong
+## 16. When something goes wrong
 
 Every error carries a line and a column:
 
@@ -1558,7 +1585,7 @@ The ones you will meet first:
 
 ---
 
-## 16. Seeing the shape of a program
+## 17. Seeing the shape of a program
 
 ```bash
 .venv/bin/matrixlang parse program.rain
@@ -1595,7 +1622,7 @@ the glyph face; `:ascii` turns that off.
 
 ---
 
-## 17. A whole program
+## 18. A whole program
 
 ```
 # Count down, then greet — using an agent and a closure.
@@ -1627,7 +1654,7 @@ wake up, Neo
 
 ---
 
-## 18. Having it written for you — Scribe
+## 19. Having it written for you — Scribe
 
 Everything above teaches you to write MatrixLang. **Scribe** goes the other
 way: you describe what you want in English and get MatrixLang back. It
@@ -1665,7 +1692,7 @@ Some of what it knows, and what each one produces:
 | `get element 1 of xs` | a three-element list, then `trace xs[1]` |
 | `get character 0 of name` | `construct name = "neo"`, then `trace name[0]` |
 | `define a function that doubles` | `agent double(n)` … `jackout n * 2` |
-| `define an adder factory` | the nested closure from §11 |
+| `define an adder factory` | the nested closure from §12 |
 
 `print`, `show` and `display` all mean `trace`, so "print 42" works as well
 as "trace 42".
@@ -1695,12 +1722,12 @@ cannot be a variable name — `store 5 as trace` is a miss, because
 Everything Scribe hands you has already been parsed and executed once, so
 it runs. What it does **not** cover yet: `splice` and `fork` (§10), writing
 to a list element (§7), calling a function you just defined, and the whole
-of input — `jackin`, `decode` and `encode` (§19). Write those by hand —
+of input — `jackin`, `decode` and `encode` (§20). Write those by hand —
 which, having read this far, you can.
 
 ---
 
-## 19. Input — `jackin`, `decode`, and `encode`
+## 20. Input — `jackin`, `decode`, and `encode`
 
 `jackin` reads one line and gives you the text of it.
 
@@ -1902,7 +1929,7 @@ A program that uses `jackin` prints to the terminal rather than opening the
 cascade window, even without `--no-window`. The window has no input box, so
 a windowed run would sit there waiting for a line you had no way to see it
 wanting. Only the display changes; the program itself runs the same either
-way. Every other program still gets the window described in §14.
+way. Every other program still gets the window described in §15.
 
 In the browser you can answer either way. Fill the input box beside the editor
 before you press Run and `jackin` reads it one line at a time, or leave it
@@ -1925,14 +1952,14 @@ Being clear about this saves more time than any feature list:
 
 - no sets, or null
 - no `//` — MatrixLang's `/` is true division, and there is no floor
-  operator to spell alongside it; the glyph table is full (§13)
+  operator to spell alongside it; the glyph table is full (§14)
 - no slicing (`name[0:2]`) and no string methods — indexing one character
   at a time (§7) is as far as string access goes
 - no removing a key from a dictionary (§8) — only reading, inserting, and
   updating one
 - no `for` or `else if` — but a `dejavu` loop can leave early with `wake`
   and skip to its next turn with `glitch` (§5)
-- no way to *prompt* for input and wait — `jackin` (§19) reads lines that
+- no way to *prompt* for input and wait — `jackin` (§20) reads lines that
   were already supplied, from the terminal or from the box beside the
   editor, and a program cannot stop mid-run to ask a question
 - no modules, imports, or standard library

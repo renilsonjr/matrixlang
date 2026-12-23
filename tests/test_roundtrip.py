@@ -469,6 +469,7 @@ def test_the_generator_produces_every_unary_operator():
         TokenType.KEYMAKER,
         TokenType.FOLD,
         TokenType.TRIM,
+        TokenType.INVERT,
     }
     found = set()
 

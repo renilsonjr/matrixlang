@@ -66,7 +66,9 @@ every number is an exact decimal, so `0.1 + 0.2` is `0.3` rather than
 almost-`0.3`, and `2.50 * 2` is `5.00` because trailing zeros are
 significant, while whole numbers still print as `3`; `/` is true
 division, so `7 / 2` is `3.5`; and `%` is the remainder, following
-Python's rule rather than Decimal's, so `-7 % 2` is `1` —
+Python's rule rather than Decimal's, so `-7 % 2` is `1` — **bitwise operators** — `mask`, `merge`, `flip`,
+`invert`, `uplink` and `downlink` operate on integers, with
+non-negative shift counts —
 and **Operator**, an assistive companion that writes MatrixLang from
 plain language, in the terminal or in a browser, and **Scribe**, a
 keyless, deterministic companion that does the same without a key, an
@@ -141,7 +143,7 @@ To skip the `.venv/bin/` prefix, activate the environment first
 (`source .venv/bin/activate`), after which plain `matrixlang` works.
 
 Now go write something: **[docs/LEARNING-MATRIXLANG.md](docs/LEARNING-MATRIXLANG.md)**
-teaches the whole language — twenty-four keywords, five types, and both faces —
+teaches the whole language — thirty keywords, five types, and both faces —
 and every example in it was executed before it shipped.
 
 ### Seeing the cascade
