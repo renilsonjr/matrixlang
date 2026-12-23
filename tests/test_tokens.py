@@ -1,7 +1,6 @@
 from matrixlang.tokens import KEYWORDS, Token, TokenType
 
 
-
 def test_all_thirty_keywords_are_registered():
     assert set(KEYWORDS) == {
         "construct",
@@ -28,12 +27,6 @@ def test_all_thirty_keywords_are_registered():
         # Dictionaries
         "keymaker",
         "oracle",
-        "mask",
-        "merge",
-        "flip",
-        "invert",
-        "uplink",
-        "downlink",
         # String methods
         "fold",
         "trim",
@@ -41,6 +34,13 @@ def test_all_thirty_keywords_are_registered():
         # Loop control
         "wake",
         "glitch",
+        # Bitwise operators
+        "mask",
+        "merge",
+        "flip",
+        "invert",
+        "uplink",
+        "downlink",
     }
 
 

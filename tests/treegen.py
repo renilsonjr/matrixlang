@@ -114,9 +114,9 @@ _BINARY_OPS = [
     TokenType.PLUS, TokenType.MINUS, TokenType.STAR, TokenType.SLASH,
     TokenType.PERCENT,
     TokenType.ORACLE,
+    TokenType.CLEAVE,
     TokenType.MASK, TokenType.MERGE, TokenType.FLIP,
     TokenType.UPLINK, TokenType.DOWNLINK,
-    TokenType.CLEAVE,
 ]
 
 
@@ -253,9 +253,9 @@ def gen_expression(rng: random.Random, depth: int) -> Expr:
                     TokenType.DECODE,
                     TokenType.ENCODE,
                     TokenType.KEYMAKER,
-                    TokenType.INVERT,
                     TokenType.FOLD,
                     TokenType.TRIM,
+                    TokenType.INVERT,
                 ]
             ),
             gen_expression(rng, depth - 1),

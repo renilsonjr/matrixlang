@@ -30,7 +30,7 @@ def test_bitwise_words_lex_as_keywords():
 @pytest.mark.parametrize("slot", ["mask", "merge", "flip", "invert", "uplink", "downlink"])
 def test_each_bitwise_word_has_a_glyph(slot):
     assert slot in GLYPHS
-    assert len(GLYPHS[slot]) == 1
+    assert len(GLYPHS[slot]) == 2  # a base glyph plus a voiced mark
     assert types(GLYPHS[slot]) == [getattr(TokenType, slot.upper()), TokenType.EOF]
 
 

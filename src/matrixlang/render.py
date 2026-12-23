@@ -72,15 +72,15 @@ _OPS: dict[TokenType, str] = {
     TokenType.FORK: "fork",
     TokenType.KEYMAKER: "keymaker",
     TokenType.ORACLE: "oracle",
+    TokenType.FOLD: "fold",
+    TokenType.TRIM: "trim",
+    TokenType.CLEAVE: "cleave",
     TokenType.MASK: "mask",
     TokenType.MERGE: "merge",
     TokenType.FLIP: "flip",
     TokenType.INVERT: "invert",
     TokenType.UPLINK: "uplink",
     TokenType.DOWNLINK: "downlink",
-    TokenType.FOLD: "fold",
-    TokenType.TRIM: "trim",
-    TokenType.CLEAVE: "cleave",
 }
 
 # Precedence levels, loosest to tightest (language spec §4). Parens are
@@ -106,38 +106,25 @@ _LEVEL: dict[TokenType, int] = {
     # it shares that level here -- a different number would parenthesise
     # `d oracle "a" == true` differently than the parser groups it.
     TokenType.ORACLE: 8,
-    TokenType.UPLINK: 9,
-    TokenType.DOWNLINK: 9,
-    TokenType.PLUS: 10,
-    TokenType.MINUS: 10,
-    TokenType.STAR: 11,
-    TokenType.SLASH: 11,
+    # `cleave` has a rung of its own (parser._CLEAVE_OPS) between
+    # comparison and the shifts.
+    TokenType.CLEAVE: 9,
+    TokenType.UPLINK: 10,
+    TokenType.DOWNLINK: 10,
+    TokenType.PLUS: 11,
+    TokenType.MINUS: 11,
+    TokenType.STAR: 12,
+    TokenType.SLASH: 12,
+    # Same rung as `*` and `/` -- parser._FACTOR_OPS puts all three
+    # together, as Python does.
+    TokenType.PERCENT: 12,
 }
 # `unplug` is unary, so it is a constant rather than a _LEVEL entry — but
 # unlike `-` and `length` it binds LOOSER than every binary operator
 # in the logical/bitwise prefix, but tighter than equality.
 _NOT_LEVEL = 6
-_UNARY_LEVEL = 12
-_ATOM_LEVEL = 13
-    TokenType.ORACLE: 5,
-    # `cleave` has a rung of its own (parser._CLEAVE_OPS) between
-    # comparison and term. It is why every level below this line moved up
-    # by one when string methods landed.
-    TokenType.CLEAVE: 6,
-    TokenType.PLUS: 7,
-    TokenType.MINUS: 7,
-    TokenType.STAR: 8,
-    TokenType.SLASH: 8,
-    # Same rung as `*` and `/` -- parser._FACTOR_OPS puts all three
-    # together, as Python does.
-    TokenType.PERCENT: 8,
-}
-# `unplug` is unary, so it is a constant rather than a _LEVEL entry — but
-# unlike `-` and `length` it binds LOOSER than every binary operator
-# except fork and splice.
-_NOT_LEVEL = 3
-_UNARY_LEVEL = 9
-_ATOM_LEVEL = 10
+_UNARY_LEVEL = 13
+_ATOM_LEVEL = 14
 # A call is postfix and binds tighter than every operator, including unary
 # minus: -f(1) is -(f(1)), never (-f)(1). That makes it an atom for
 # parenthesisation purposes, and saying so is better than the two constants
@@ -305,9 +292,9 @@ def _emit(expr: Expr, face: Face) -> tuple[str, int]:
             TokenType.DECODE,
             TokenType.ENCODE,
             TokenType.KEYMAKER,
-            TokenType.INVERT,
             TokenType.FOLD,
             TokenType.TRIM,
+            TokenType.INVERT,
         ):
             # A word operator needs a separator or `length xs` renders as
             # `lengthxs` and re-lexes as one identifier — a silent change

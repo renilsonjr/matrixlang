@@ -54,15 +54,15 @@ _OPS: dict[TokenType, str] = {
     TokenType.FORK: "fork",
     TokenType.KEYMAKER: "keymaker",
     TokenType.ORACLE: "oracle",
+    TokenType.FOLD: "fold",
+    TokenType.TRIM: "trim",
+    TokenType.CLEAVE: "cleave",
     TokenType.MASK: "mask",
     TokenType.MERGE: "merge",
     TokenType.FLIP: "flip",
     TokenType.INVERT: "invert",
     TokenType.UPLINK: "uplink",
     TokenType.DOWNLINK: "downlink",
-    TokenType.FOLD: "fold",
-    TokenType.TRIM: "trim",
-    TokenType.CLEAVE: "cleave",
 }
 
 

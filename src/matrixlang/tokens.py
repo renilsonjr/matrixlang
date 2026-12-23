@@ -34,17 +34,17 @@ class TokenType(Enum):
     ENCODE = auto()
     KEYMAKER = auto()
     ORACLE = auto()
+    FOLD = auto()
+    TRIM = auto()
+    CLEAVE = auto()
+    WAKE = auto()
+    GLITCH = auto()
     MASK = auto()
     MERGE = auto()
     FLIP = auto()
     INVERT = auto()
     UPLINK = auto()
     DOWNLINK = auto()
-    FOLD = auto()
-    TRIM = auto()
-    CLEAVE = auto()
-    WAKE = auto()
-    GLITCH = auto()
 
     # Operators
     PLUS = auto()
@@ -96,17 +96,17 @@ KEYWORDS: dict[str, TokenType] = {
     "encode": TokenType.ENCODE,
     "keymaker": TokenType.KEYMAKER,
     "oracle": TokenType.ORACLE,
+    "fold": TokenType.FOLD,
+    "trim": TokenType.TRIM,
+    "cleave": TokenType.CLEAVE,
+    "wake": TokenType.WAKE,
+    "glitch": TokenType.GLITCH,
     "mask": TokenType.MASK,
     "merge": TokenType.MERGE,
     "flip": TokenType.FLIP,
     "invert": TokenType.INVERT,
     "uplink": TokenType.UPLINK,
     "downlink": TokenType.DOWNLINK,
-    "fold": TokenType.FOLD,
-    "trim": TokenType.TRIM,
-    "cleave": TokenType.CLEAVE,
-    "wake": TokenType.WAKE,
-    "glitch": TokenType.GLITCH,
 }
 
 

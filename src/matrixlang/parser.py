@@ -485,14 +485,13 @@ class _Parser:
         return self._binary_level(_EQUALITY_OPS, self._comparison)
 
     def _comparison(self) -> Expr:
-        return self._binary_level(_COMPARISON_OPS, self._shift)
-
-    def _shift(self) -> Expr:
-        return self._binary_level(_SHIFT_OPS, self._term)
         return self._binary_level(_COMPARISON_OPS, self._cleave)
 
     def _cleave(self) -> Expr:
-        return self._binary_level(_CLEAVE_OPS, self._term)
+        return self._binary_level(_CLEAVE_OPS, self._shift)
+
+    def _shift(self) -> Expr:
+        return self._binary_level(_SHIFT_OPS, self._term)
 
     def _term(self) -> Expr:
         return self._binary_level(_TERM_OPS, self._factor)
@@ -530,9 +529,9 @@ class _Parser:
             or self.check(TokenType.DECODE)
             or self.check(TokenType.ENCODE)
             or self.check(TokenType.KEYMAKER)
-            or self.check(TokenType.INVERT)
             or self.check(TokenType.FOLD)
             or self.check(TokenType.TRIM)
+            or self.check(TokenType.INVERT)
         ):
             op = self.advance()
             operand = self._unary()

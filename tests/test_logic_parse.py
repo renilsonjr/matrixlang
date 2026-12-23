@@ -47,9 +47,9 @@ def test_each_new_slot_has_a_single_glyph(slot):
     assert len(GLYPHS[slot]) == 1
 
 
-def test_the_table_is_still_bijective_at_56():
-    # 56 since `%`; the same count tests/test_glyphs.py tracks.
-    assert len(set(GLYPHS.values())) == len(GLYPHS) == 56
+def test_the_table_is_still_bijective_at_62():
+    # 62 since the bitwise operators; the same count tests/test_glyphs.py tracks.
+    assert len(set(GLYPHS.values())) == len(GLYPHS) == 62
 
 
 # --- unplug's shape -----------------------------------------------------
