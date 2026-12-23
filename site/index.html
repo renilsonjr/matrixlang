@@ -85,49 +85,68 @@
     Python, compiled to run in this tab. After it loads nothing you type
     leaves your machine — there is no server on the other end of this page.</p>
     <div id="live" hidden>
-      <!-- One column, in the order a reader works in: see the answer, ask
-           for a program, edit what came back, feed it input, run it. The
-           output window leads because the cascade is where a program ends
-           up, and keeping it in view while you edit the question is the
-           whole point of putting a language on a page. -->
-      <div class="console">
-        <p class="field-label">Output</p>
-        <div class="cascade-pane">
-          <button id="cascade-face">Latin</button>
-          <canvas id="cascade" width="960" height="540"></canvas>
+      <!-- One screen, in two columns. The work — ask, edit, feed input,
+           run — is on the left; what the run produced is on the right,
+           the cascade to watch and the console to read, held in view while
+           the left column scrolls. So a reader pressing Run is never two
+           screens away from what it did. Below 60rem it is one column,
+           output first, for the same reason. -->
+      <div class="construct" id="construct">
+        <div class="work">
+          <label for="request">Describe a program</label>
+          <input id="request" placeholder="count from 1 to 10" autocomplete="off">
+          <button id="write">Write it</button>
+          <p id="miss" hidden></p>
+
+          <details id="python-panel">
+            <summary>Or paste Python</summary>
+            <textarea id="python-source" rows="10" spellcheck="false"
+                      placeholder="for x in xs:&#10;    print(x)"></textarea>
+            <button id="translate">Translate it</button>
+          </details>
+
+          <label for="editor">MatrixLang</label>
+          <textarea id="editor" rows="16" spellcheck="false"></textarea>
+          <button id="editor-face">Show glyphs</button>
+          <pre id="editor-glyph" class="glyph" hidden></pre>
+
+          <label for="program-input">Input (one line per <code>jackin</code>)</label>
+          <textarea id="program-input" rows="3" spellcheck="false"
+                    placeholder="Refactoring"></textarea>
+
+          <button id="run">Run it</button>
+
+          <!-- Shown only while a running program is waiting for a line. The
+               prompt is the program's own most recent output, repeated here
+               in readable Latin: the cascade shows glyphs, which is a poor
+               place to read a question. -->
+          <div id="answer-row" hidden>
+            <p id="answer-prompt"></p>
+            <input id="answer" placeholder="your answer" autocomplete="off">
+            <button id="answer-send">Answer</button>
+          </div>
         </div>
 
-        <label for="request">Describe a program</label>
-        <input id="request" placeholder="count from 1 to 10" autocomplete="off">
-        <button id="write">Write it</button>
-        <p id="miss" hidden></p>
+        <div class="side">
+          <section class="screen" aria-label="Cascade">
+            <div class="pane-bar">
+              <p class="pane-title">Output</p>
+              <button id="cascade-face">Latin</button>
+              <button id="theater" type="button" aria-pressed="false">Expand</button>
+            </div>
+            <div class="stage"><canvas id="cascade" width="960" height="540"></canvas></div>
+          </section>
 
-        <details id="python-panel">
-          <summary>Or paste Python</summary>
-          <textarea id="python-source" rows="10" spellcheck="false"
-                    placeholder="for x in xs:&#10;    print(x)"></textarea>
-          <button id="translate">Translate it</button>
-        </details>
-
-        <label for="editor">MatrixLang</label>
-        <textarea id="editor" rows="16" spellcheck="false"></textarea>
-        <button id="editor-face">Show glyphs</button>
-        <pre id="editor-glyph" class="glyph" hidden></pre>
-
-        <label for="program-input">Input (one line per <code>jackin</code>)</label>
-        <textarea id="program-input" rows="3" spellcheck="false"
-                  placeholder="Refactoring"></textarea>
-
-        <button id="run">Run it</button>
-
-        <!-- Shown only while a running program is waiting for a line. The
-             prompt is the program's own most recent output, repeated here
-             in readable Latin: the cascade shows glyphs, which is a poor
-             place to read a question. -->
-        <div id="answer-row" hidden>
-          <p id="answer-prompt"></p>
-          <input id="answer" placeholder="your answer" autocomplete="off">
-          <button id="answer-send">Answer</button>
+          <section class="transcript" aria-label="Console">
+            <div class="pane-bar">
+              <p class="pane-title">Console</p>
+              <span id="output-status">nothing run yet</span>
+            </div>
+            <div class="transcript-body">
+              <pre id="output" aria-live="polite"></pre>
+              <p id="output-error" hidden></p>
+            </div>
+          </section>
         </div>
       </div>
 
