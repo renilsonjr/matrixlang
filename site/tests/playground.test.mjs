@@ -410,3 +410,102 @@ test("a program that asks forever is stopped rather than prompting forever", () 
   // The first run plus one per answer, and then it stops asking.
   assert.equal(calls.length, 101, "the cap fired at the wrong round");
 });
+
+// ---- the console (phase 1 of the one-screen redesign) ----
+//
+// The cascade is the look; the console is where a result can be READ. It
+// holds every output event as Latin text, once, in order — the same "only
+// what is new" rule the cascade follows, for the same reason: a re-run
+// repeats earlier output by design.
+
+test("a run prints every output event into the console, one per line", () => {
+  const page = loadPlayground();
+  page.setGlue({
+    run: () => [
+      { kind: "statement", source: "S", latin: "S" },
+      { kind: "output", text: "3", glyphs: "G" },
+      { kind: "output", text: "wake up, Neo", glyphs: "G" },
+    ],
+  });
+
+  page.el("editor").value = "trace 3";
+  page.el("run").click();
+
+  assert.equal(page.el("output").textContent, "3\nwake up, Neo");
+  assert.equal(page.el("output-status").textContent, "done · 2 lines");
+});
+
+test("answering does not print the earlier output into the console twice", () => {
+  const page = loadPlayground();
+  let round = 0;
+  page.setGlue({
+    run: () => {
+      round += 1;
+      return round === 1
+        ? [{ kind: "output", text: "name?", glyphs: "G" }, { kind: "needs_input" }]
+        : [
+            { kind: "output", text: "name?", glyphs: "G" },
+            { kind: "output", text: "hello ana", glyphs: "G" },
+          ];
+    },
+  });
+
+  page.el("editor").value = "trace jackin";
+  page.el("run").click();
+  assert.equal(page.el("output-status").textContent, "waiting for input");
+  page.el("answer").value = "ana";
+  page.el("answer-send").click();
+
+  assert.equal(page.el("output").textContent, "name?\nhello ana");
+  assert.equal(page.el("output-status").textContent, "done · 2 lines");
+});
+
+test("a run error lands in the console, not in the miss slot", () => {
+  const page = loadPlayground();
+  page.setGlue({
+    run: () => [
+      { kind: "output", text: "1", glyphs: "G" },
+      { kind: "error", message: "[line 4, column 9] cannot add number and string" },
+    ],
+  });
+
+  page.el("editor").value = "x";
+  page.el("run").click();
+
+  assert.equal(page.el("output").textContent, "1");
+  assert.equal(page.el("output-error").hidden, false);
+  assert.equal(page.el("output-error").textContent, "[line 4, column 9] cannot add number and string");
+  assert.equal(page.el("output-status").textContent, "stopped · 1 line");
+  assert.equal(page.el("miss").hidden, true, "a run error was also put in the miss slot");
+});
+
+test("a new run clears the console and any error the last one left", () => {
+  const page = loadPlayground();
+  let fail = true;
+  page.setGlue({
+    run: () =>
+      fail
+        ? [{ kind: "output", text: "old", glyphs: "G" }, { kind: "error", message: "boom" }]
+        : [{ kind: "output", text: "new", glyphs: "G" }],
+  });
+
+  page.el("editor").value = "x";
+  page.el("run").click();
+  fail = false;
+  page.el("run").click();
+
+  assert.equal(page.el("output").textContent, "new");
+  assert.equal(page.el("output-error").hidden, true, "a stale error outlived its run");
+  assert.equal(page.el("output-status").textContent, "done · 1 line");
+});
+
+test("a program that prints nothing says so instead of leaving a blank console", () => {
+  const page = loadPlayground();
+  page.setGlue({ run: () => [{ kind: "statement", source: "S", latin: "S" }] });
+
+  page.el("editor").value = "construct xs = [1]";
+  page.el("run").click();
+
+  assert.equal(page.el("output").textContent, "");
+  assert.equal(page.el("output-status").textContent, "done · printed nothing");
+});

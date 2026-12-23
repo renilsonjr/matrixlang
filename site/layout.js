@@ -42,6 +42,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   sync();
 
+  // Expand: the cascade takes the whole width and the work drops beneath
+  // it. Presentation only, for this visit — nothing is stored, so there is
+  // nothing here for key_handling.py to have an opinion about.
+  const theater = document.getElementById("theater");
+  const construct = document.getElementById("construct");
+  if (theater && construct) {
+    theater.addEventListener("click", () => {
+      const on = theater.getAttribute("aria-pressed") !== "true";
+      construct.toggleAttribute("data-theater", on);
+      theater.setAttribute("aria-pressed", String(on));
+      theater.textContent = on ? "Shrink" : "Expand";
+    });
+  }
+
   function sync() {
     const current = document.documentElement.dataset.layout;
     for (const button of buttons) {
