@@ -1258,7 +1258,8 @@ def reads_input(program: Program) -> bool:
         item = pending.pop()
         if isinstance(item, JackIn):
             return True
-        if isinstance(item, list):
+        # DictLiteral.entries holds a list of (key, value) expression pairs.
+        if isinstance(item, (list, tuple)):
             pending.extend(item)
         elif dataclasses.is_dataclass(item) and not isinstance(item, type):
             pending.extend(

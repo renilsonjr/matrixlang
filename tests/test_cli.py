@@ -437,22 +437,31 @@ def test_parse_does_not_crash_on_an_input_program(tmp_path, capsys):
     assert "JackIn" in out
 
 
+@pytest.mark.parametrize(
+    "source, expected",
+    [
+        ('construct name = jackin\ntrace "Hello, " + name\n', "Hello, Neo"),
+        ('trace {"x": jackin}["x"]\n', "Neo"),
+        ('trace {jackin: "x"}["Neo"]\n', "x"),
+    ],
+)
 def test_a_program_that_reads_input_runs_as_text_even_on_a_tty(
-    source_file, capsys, monkeypatch, no_real_window
+    source, expected, source_file, capsys, monkeypatch, no_real_window
 ):
     # The cascade window has no input field, so a windowed `jackin` blocks
     # the worker thread on stdin behind an empty window with nothing on
     # screen explaining why. LEARNING-MATRIXLANG §18 says the terminal
     # reads what you type; text is the backend where that is true.
+    monkeypatch.delenv("NO_COLOR", raising=False)
     monkeypatch.setattr(cli.sys.stdout, "isatty", lambda: True, raising=False)
     monkeypatch.setattr(cli, "tk_is_available", lambda: True)
     monkeypatch.setattr("sys.stdin", io.StringIO("Neo\n"))
 
-    program = source_file('construct name = jackin\ntrace "Hello, " + name\n')
+    program = source_file(source)
     assert main(["run", program]) == 0
 
     assert no_real_window.opened == 0
-    assert capsys.readouterr().out.splitlines() == ["Hello, Neo"]
+    assert capsys.readouterr().out.splitlines() == [expected]
 
 
 def test_a_program_without_input_still_opens_a_window_on_a_tty(
